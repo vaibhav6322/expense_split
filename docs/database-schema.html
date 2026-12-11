@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Expense Split — Database Schema</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17241f;
+      --muted: #64736c;
+      --line: #e2e9e4;
+      --paper: #f5f8f5;
+      --card: #ffffff;
+      --green: #176b52;
+      --mint: #e8f4ee;
+      --blue: #315f92;
+      --blue-pale: #edf3fa;
+      --orange: #a45b20;
+      --orange-pale: #fff3e7;
+      --purple: #6f5594;
+      --purple-pale: #f3eff9;
+      --shadow: 0 18px 48px rgba(27, 55, 42, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 92% 2%, rgba(201, 231, 211, .55), transparent 32rem),
+        var(--paper);
+      color: var(--ink);
+      font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    a { color: var(--green); }
+
+    .page {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 34px 0 72px;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-mark {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--green);
+      color: white;
+      font-size: 16px;
+      letter-spacing: 0;
+    }
+
+    .version {
+      padding: 7px 11px;
+      border: 1px solid #d5e5d9;
+      border-radius: 999px;
+      background: rgba(255,255,255,.72);
+      color: var(--green);
+      letter-spacing: .04em;
+      text-transform: none;
+    }
+
+    header { padding: 62px 0 30px; }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(36px, 6vw, 62px);
+      letter-spacing: -.055em;
+      line-height: 1.03;
+    }
+
+    .intro {
+      max-width: 690px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 28px 0 38px;
+    }
+
+    .stat {
+      padding: 17px 19px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: rgba(255,255,255,.8);
+    }
+
+    .stat strong { display: block; font-size: 20px; letter-spacing: -.03em; }
+    .stat span { color: var(--muted); font-size: 12px; }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 48px 0 17px;
+    }
+
+    h2 { margin: 0; font-size: 25px; letter-spacing: -.04em; }
+    .section-heading p { max-width: 530px; margin: 0; color: var(--muted); font-size: 13px; }
+
+    .diagram-shell {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(150deg, #fff 0%, #fbfdfb 100%);
+      box-shadow: var(--shadow);
+    }
+
+    .diagram { display: block; width: 100%; min-width: 900px; height: auto; }
+    .diagram .edge { fill: none; stroke: #91a99b; stroke-width: 2; }
+    .diagram .edge-label { fill: #617269; font: 700 12px ui-sans-serif, system-ui, sans-serif; }
+    .diagram .node { filter: drop-shadow(0 7px 10px rgba(28, 54, 41, .07)); }
+    .diagram .node-bg { fill: white; stroke: #dce7df; stroke-width: 1.4; }
+    .diagram .node-head { fill: var(--green); }
+    .diagram .node-head.blue { fill: var(--blue); }
+    .diagram .node-head.orange { fill: var(--orange); }
+    .diagram .node-head.purple { fill: var(--purple); }
+    .diagram .table-name { fill: white; font: 750 15px ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .diagram .field { fill: #53655b; font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .diagram .key { fill: #176b52; font-weight: 800; }
+    .diagram .tag { fill: #edf5ef; }
+    .diagram .tag-text { fill: #456b55; font: 750 10px ui-sans-serif, system-ui, sans-serif; letter-spacing: .07em; }
+
+    .diagram-note {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .legend i { width: 20px; height: 2px; background: #91a99b; }
+
+    .table-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .table-card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--card);
+      box-shadow: 0 8px 24px rgba(27, 55, 42, .035);
+    }
+
+    .table-card h3 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0;
+      padding: 15px 17px;
+      border-bottom: 1px solid var(--line);
+      font: 750 14px ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .table-card h3 span {
+      color: var(--muted);
+      font: 700 10px ui-sans-serif, system-ui, sans-serif;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+
+    .fields { margin: 0; padding: 8px 17px 14px; list-style: none; }
+    .fields li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; }
+    .fields code { color: #233e31; font-size: 12px; }
+    .fields small { color: var(--muted); text-align: right; }
+    .pk { color: var(--green) !important; font-weight: 800; }
+    .fk { color: var(--blue) !important; font-weight: 800; }
+
+    .balance-panel {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 24px;
+      align-items: center;
+      padding: 28px;
+      border: 1px solid #d8e8dc;
+      border-radius: 21px;
+      background: linear-gradient(120deg, #edf7f0, #f8fbf8);
+    }
+
+    .balance-panel h3 { margin: 0 0 8px; font-size: 19px; letter-spacing: -.03em; }
+    .balance-panel p { margin: 0; color: var(--muted); }
+    .formula {
+      padding: 17px 19px;
+      border: 1px solid #dbe8dd;
+      border-radius: 13px;
+      background: rgba(255,255,255,.8);
+      color: #234535;
+      font: 700 13px/1.8 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .callouts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 15px;
+      margin-top: 16px;
+    }
+
+    .callout {
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: white;
+    }
+
+    .callout strong { display: block; margin-bottom: 5px; font-size: 13px; }
+    .callout p { margin: 0; color: var(--muted); font-size: 13px; }
+    .callout code { color: #244b38; }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      margin-top: 46px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .page { width: min(100% - 28px, 600px); padding-top: 20px; }
+      header { padding-top: 44px; }
+      .stats, .table-grid { grid-template-columns: 1fr 1fr; }
+      .section-heading { align-items: start; flex-direction: column; }
+      .balance-panel { grid-template-columns: 1fr; padding: 21px; }
+      footer { flex-direction: column; }
+    }
+
+    @media (max-width: 480px) {
+      .version { font-size: 10px; }
+      .stats, .table-grid, .callouts { grid-template-columns: 1fr; }
+      .diagram-note { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topline">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">↗</span> Expense Split</div>
+      <span class="version">PostgreSQL · Flyway V1</span>
+    </div>
+
+    <header>
+      <p class="eyebrow">Data model / initial schema</p>
+      <h1>Every shared expense,<br>clearly accounted for.</h1>
+      <p class="intro">A normalized relational schema for group membership, expense splits, and real settlements. Balances are derived from the ledger instead of stored twice.</p>
+    </header>
+
+    <section class="stats" aria-label="Schema summary">
+      <div class="stat"><strong>8 tables</strong><span>Identity, groups, expenses, reversals and settlements</span></div>
+      <div class="stat"><strong>1 balance view</strong><span>Live net position for each group member</span></div>
+      <div class="stat"><strong>UUID + NUMERIC</strong><span>Stable IDs and precise money values</span></div>
+    </section>
+
+    <section aria-labelledby="map-title">
+      <div class="section-heading">
+        <h2 id="map-title">How the records connect</h2>
+        <p>Membership is the boundary for group activity. Composite foreign keys keep payers, participants, and settlement members tied to the same group. Reversal records point back to original ledger entries.</p>
+      </div>
+
+      <div class="diagram-shell" role="region" aria-label="Database entity relationship diagram" tabindex="0">
+        <svg class="diagram" viewBox="0 0 1140 690" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="erd-title erd-desc">
+          <title id="erd-title">Expense Split database entity relationship diagram</title>
+          <desc id="erd-desc">Users create groups and join as members. Members pay or record expenses, participate in expense shares, and record or take part in settlements. Separate reversal tables offset original expenses or settlements. A group balance view is derived from these records.</desc>
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0 0L8 4L0 8z" fill="#91a99b"/>
+            </marker>
+          </defs>
+
+          <g class="edge">
+            <path d="M328 75H420" marker-end="url(#arrow)"/>
+            <path d="M570 154V250" marker-end="url(#arrow)"/>
+            <path d="M328 130H370V282H420" marker-end="url(#arrow)"/>
+            <path d="M420 350H365V470H328" marker-end="url(#arrow)"/>
+            <path d="M328 530H370V570H420" marker-end="url(#arrow)"/>
+            <path d="M570 428V490" marker-end="url(#arrow)"/>
+            <path d="M720 88H774V308H812" marker-end="url(#arrow)"/>
+            <path d="M720 342H812" marker-end="url(#arrow)"/>
+          </g>
+
+          <g class="edge-label">
+            <text x="346" y="65">creates</text>
+            <text x="582" y="207">contains</text>
+            <text x="337" y="122">joins</text>
+            <text x="345" y="338">pays / records</text>
+            <text x="338" y="520">allocates</text>
+            <text x="582" y="466">member shares</text>
+            <text x="752" y="79">contains</text>
+            <text x="744" y="332">member activity</text>
+          </g>
+
+          <g class="node" transform="translate(28 28)">
+            <rect class="node-bg" width="300" height="154" rx="14"/>
+            <path class="node-head" d="M14 0h272a14 14 0 0 1 14 14v31H0V14A14 14 0 0 1 14 0z"/>
+            <text class="table-name" x="17" y="29">user_accounts</text>
+            <rect class="tag" x="218" y="13" width="65" height="20" rx="10"/>
+            <text class="tag-text" x="230" y="27">IDENTITY</text>
+            <text class="field key" x="17" y="72">PK  id · UUID</text>
+            <text class="field" x="17" y="96">email · VARCHAR(320) · unique</text>
+            <text class="field" x="17" y="120">password_hash · display_name</text>
+            <text class="field" x="17" y="142">created_at</text>
+          </g>
+
+          <g class="node" transform="translate(420 28)">
+            <rect class="node-bg" width="300" height="126" rx="14"/>
+            <path class="node-head blue" d="M14 0h272a14 14 0 0 1 14 14v31H0V14A14 14 0 0 1 14 0z"/>
+            <text class="table-name" x="17" y="29">expense_groups</text>
+            <rect class="tag" x="226" y="13" width="58" height="20" rx="10"/>
+            <text class="tag-text" x="238" y="27">GROUP</text>
+            <text class="field key" x="17" y="72">PK  id · UUID</text>
+            <text class="field fk" x="17" y="96">FK  created_by_user_id</text>
+            <text class="field" x="17" y="118">name · currency_code</text>
+          </g>
+
+          <g class="node" transform="translate(420 250)">
+            <rect class="node-bg" width="300" height="178" rx="14"/>
+            <path class="node-head blue" d="M14 0h272a14 14 0 0 1 14 14v31H0V14A14 14 0 0 1 14 0z"/>
+            <text class="table-name" x="17" y="29">group_members</text>
+            <rect class="tag" x="231" y="13" width="53" height="20" rx="10"/>
+            <text class="tag-text" x="243" y="27">BRIDGE</text>
+            <text class="field key" x="17" y="72">PK  group_id · UUID</text>
+            <text class="field key" x="17" y="96">PK  user_id · UUID</text>
+            <text class="field" x="17" y="120">FK  group_id → expense_groups</text>
+            <text class="field" x="17" y="144">FK  user_id → user_accounts</text>
+            <text class="field" x="17" y="166">joined_at · left_at (nullable)</text>
+          </g>
+
+          <g class="node" transform="translate(28 400)">
+            <rect class="node-bg" width="300" height="170" rx="14"/>
+            <path class="node-head orange" d="M14 0h272a14 14 0 0 1 14 14v31H0V14A14 14 0 0 1 14 0z"/>
+            <text class="table-name" x="17" y="29">expenses</text>
+            <rect class="tag" x="230" y="13" width="54" height="20" rx="10"/>
+            <text class="tag-text" x="241" y="27">LEDGER</text>
+            <text class="field key" x="17" y="72">PK  id · UUID</text>
+            <text class="field fk" x="17" y="96">FK  group_id + payer_user_id</text>
+            <text class="field" x="17" y="120">total_amount · NUMERIC(19,4)</text>
+            <text class="field" x="17" y="144">split_method · occurred_at</text>
+            <text class="field" x="17" y="164">created_by_user_id</text>
+          </g>
+
+          <g class="node" transform="translate(420 490)">
+            <rect class="node-bg" width="300" height="154" rx="14"/>
+            <path class="node-head orange" d="M14 0h272a14 14 0 0 1 14 14v31H0V14A14 14 0 0 1 14 0z"/>
+            <text class="table-name" x="17" y="29">expense_shares</text>
+            <rect class="tag" x="225" y="13" width="59" height="20" rx="10"/>
+            <text class="tag-text" x="237" y="27">SPLITS</text>
+            <text class="field key" x="17" y="72">PK  expense_id + user_id</text>
+            <text class="field fk" x="17" y="96">FK  expense_id + group_id</text>
+            <text class="field" x="17" y="120">share_amount · NUMERIC(19,4)</text>
+            <text class="field" x="17" y="144">percentage_value · optional</text>
+          </g>
+
+          <g class="node" transform="translate(812 290)">
+            <rect class="node-bg" width="300" height="190" rx="14"/>
+            <path class="node-head purple" d="M14 0h272a14 14 0 0 1 14 14v31H0V14A14 14 0 0 1 14 0z"/>
+            <text class="table-name" x="17" y="29">settlements</text>
+            <rect class="tag" x="226" y="13" width="58" height="20" rx="10"/>
+            <text class="tag-text" x="237" y="27">PAYMENTS</text>
+            <text class="field key" x="17" y="72">PK  id · UUID</text>
+            <text class="field fk" x="17" y="96">FK  group_id + paying_user_id</text>
+            <text class="field fk" x="17" y="120">FK  receiving_user_id</text>
+            <text class="field fk" x="17" y="144">FK  recorded_by_user_id</text>
+            <text class="field" x="17" y="168">amount · settled_at</text>
+            <text class="field" x="17" y="187">All members belong to this group</text>
+          </g>
+        </svg>
+        <div class="diagram-note">
+          <div class="legend">
+            <span><i></i> Foreign-key relationship</span>
+            <span><b class="pk">PK</b> Primary key</span>
+            <span><b class="fk">FK</b> Foreign key</span>
+          </div>
+          <span>Reversal tables link to their original ledger entries and offset them in the balance view.</span>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="tables-title">
+      <div class="section-heading">
+        <h2 id="tables-title">Inside each table</h2>
+        <p>IDs are generated by the application. Monetary columns use PostgreSQL <code>NUMERIC</code> and should map to Java <code>BigDecimal</code>.</p>
+      </div>
+
+      <div class="table-grid">
+        <article class="table-card">
+          <h3>user_accounts <span>identity</span></h3>
+          <ul class="fields">
+            <li><code class="pk">id</code><small>UUID · PK</small></li>
+            <li><code>email</code><small>case-insensitive unique</small></li>
+            <li><code>password_hash</code><small>encoded password only</small></li>
+            <li><code>display_name</code><small>required</small></li>
+            <li><code>created_at</code><small>timestamp with timezone</small></li>
+          </ul>
+        </article>
+
+        <article class="table-card">
+          <h3>expense_groups <span>groups</span></h3>
+          <ul class="fields">
+            <li><code class="pk">id</code><small>UUID · PK</small></li>
+            <li><code>name</code><small>required</small></li>
+            <li><code>currency_code</code><small>3 uppercase letters</small></li>
+            <li><code class="fk">created_by_user_id</code><small>FK → user_accounts</small></li>
+            <li><code>created_at</code><small>timestamp with timezone</small></li>
+          </ul>
+        </article>
+
+        <article class="table-card">
+          <h3>group_members <span>membership</span></h3>
+          <ul class="fields">
+            <li><code class="pk">group_id</code><small>UUID · composite PK</small></li>
+            <li><code class="pk">user_id</code><small>UUID · composite PK</small></li>
+            <li><code class="fk">group_id</code><small>FK → expense_groups</small></li>
+            <li><code class="fk">user_id</code><small>FK → user_accounts</small></li>
+            <li><code>joined_at · left_at</code><small>left_at nullable = active</small></li>
+          </ul>
+        </article>
+
+        <article class="table-card">
+          <h3>expenses <span>ledger</span></h3>
+          <ul class="fields">
+            <li><code class="pk">id</code><small>UUID · PK</small></li>
+            <li><code class="fk">group_id + payer_user_id</code><small>FK → group_members</small></li>
+            <li><code class="fk">created_by_user_id</code><small>same-group member</small></li>
+            <li><code>total_amount</code><small>NUMERIC(19,4) · &gt; 0</small></li>
+            <li><code>split_method</code><small>EQUAL / EXACT / PERCENTAGE</small></li>
+            <li><code>description · occurred_at · created_at</code><small>expense details</small></li>
+          </ul>
+        </article>
+
+        <article class="table-card">
+          <h3>expense_shares <span>allocations</span></h3>
+          <ul class="fields">
+            <li><code class="pk">expense_id + user_id</code><small>composite PK</small></li>
+            <li><code class="fk">expense_id + group_id</code><small>FK → expenses</small></li>
+            <li><code class="fk">group_id + user_id</code><small>FK → group_members</small></li>
+            <li><code>share_amount</code><small>NUMERIC(19,4) · ≥ 0</small></li>
+            <li><code>percentage_value</code><small>optional · 0–100</small></li>
+          </ul>
+        </article>
+
+        <article class="table-card">
+          <h3>expense_reversals <span>corrections</span></h3>
+          <ul class="fields">
+            <li><code class="pk">id</code><small>UUID · PK</small></li>
+            <li><code class="fk">expense_id + group_id</code><small>FK → expenses</small></li>
+            <li><code class="fk">reversed_by_user_id</code><small>group member</small></li>
+            <li><code>reason</code><small>required</small></li>
+            <li><code>created_at</code><small>timestamp with timezone</small></li>
+          </ul>
+        </article>
+
+        <article class="table-card">
+          <h3>settlements <span>payments</span></h3>
+          <ul class="fields">
+            <li><code class="pk">id</code><small>UUID · PK</small></li>
+            <li><code class="fk">group_id + paying_user_id</code><small>FK → group_members</small></li>
+            <li><code class="fk">receiving_user_id</code><small>same-group member</small></li>
+            <li><code class="fk">recorded_by_user_id</code><small>same-group member</small></li>
+            <li><code>amount</code><small>NUMERIC(19,4) · &gt; 0</small></li>
+            <li><code>settled_at · created_at</code><small>timestamps</small></li>
+          </ul>
+        </article>
+
+        <article class="table-card">
+          <h3>settlement_reversals <span>corrections</span></h3>
+          <ul class="fields">
+            <li><code class="pk">id</code><small>UUID · PK</small></li>
+            <li><code class="fk">settlement_id + group_id</code><small>FK → settlements</small></li>
+            <li><code class="fk">reversed_by_user_id</code><small>group member</small></li>
+            <li><code>reason</code><small>required</small></li>
+            <li><code>created_at</code><small>timestamp with timezone</small></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="balance-title">
+      <div class="section-heading">
+        <h2 id="balance-title">Balances are derived, not duplicated</h2>
+      </div>
+      <div class="balance-panel">
+        <div>
+          <h3><code>group_member_balances</code> · database view</h3>
+          <p>Each recorded member gets a net balance, including members who have left and members with no activity. Reversals offset their original entries without deleting history. A positive result means they are owed money; a negative result means they owe money.</p>
+        </div>
+        <div class="formula" aria-label="Balance formula">
+          expense payments − shares<br>
+          + settlements paid − received<br>
+          ± reversal offsets<br>
+          <span style="color:#176b52">= current net balance</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="callouts" aria-label="Schema rules">
+      <div class="callout">
+        <strong>Database-enforced</strong>
+        <p>Group membership foreign keys, case-insensitive email uniqueness, valid split methods, positive expense/payment totals, non-negative shares, and at most one reversal per original entry.</p>
+      </div>
+      <div class="callout">
+        <strong>Validated by the expense service</strong>
+        <p>Split shares must add up at the currency's minor-unit scale; percentage splits must total 100%. Active-member authorization and settlement overpayment checks are transactional service rules.</p>
+      </div>
+    </section>
+
+    <footer>
+      <span>Schema version 1 · PostgreSQL · Flyway</span>
+      <span><a href="database-schema.md">Read the schema notes</a> · <a href="../src/main/resources/db/migration/V1__create_expense_split_schema.sql">Open migration SQL</a></span>
+    </footer>
+  </main>
+</body>
+</html>
