@@ -129,6 +129,18 @@ The API listens at `http://localhost:8080`. Stop it with **Ctrl+C**.
 
 The current unit test suite covers authentication, JWT issuance, model identifiers, and split calculation. PostgreSQL-backed checks have exercised the schema, group APIs, expense-to-balance-to-settlement flow, overpayment rejection, and reversals. Temporary verification data was removed afterward.
 
+## Frontend
+
+The React and TypeScript frontend lives in `frotend/`. Start PostgreSQL and the Spring Boot API first, then open a second terminal:
+
+```powershell
+Set-Location .\frotend
+npm install
+npm run dev
+```
+
+Open the Vite URL printed in the terminal (normally `http://localhost:5173`). Vite proxies `/api` requests to `http://localhost:8080`, so the frontend can use the existing API without changing backend CORS or security settings. For a production build, run `npm run build` from `frotend/`; the generated files are written to `frotend/dist/`.
+
 ## API
 
 All endpoints use the `/api/v1` prefix and JSON request/response bodies.

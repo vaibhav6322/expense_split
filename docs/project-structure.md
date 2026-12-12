@@ -23,6 +23,16 @@ expense-split/
 ├── mvnw
 ├── mvnw.cmd
 ├── pom.xml
+├── frotend/                          # React + TypeScript web application
+│   ├── index.html
+│   ├── package.json
+│   ├── vite.config.ts                # Proxies /api to the local Spring Boot server
+│   └── src/
+│       ├── api.ts                    # Typed API requests and JWT handling
+│       ├── App.tsx                   # Authentication and group expense screens
+│       ├── main.tsx
+│       ├── styles.css
+│       └── types.ts                  # API request and response types
 ├── docs/
 │   ├── architecture.md
 │   ├── database-schema.md
@@ -76,3 +86,13 @@ The Maven Wrapper pins the Maven distribution, so a separate global Maven instal
 ```
 
 Set `JAVA_HOME` to the installed JDK if it is not already configured in your environment. Spring Boot loads local PostgreSQL settings from `.env`; fill in `DB_PASSWORD` before starting the application. This file is excluded from Git. The compile/test build does not require a running database unless database-backed tests are added.
+
+Run the frontend in a second terminal after starting the API:
+
+```powershell
+Set-Location .\frotend
+npm install
+npm run dev
+```
+
+The Vite development server prints its local URL and proxies API requests to `http://localhost:8080`. Use `npm run build` in `frotend/` to type-check and create the production bundle.

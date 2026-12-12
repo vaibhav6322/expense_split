@@ -1,4 +1,6 @@
 target/
+frotend/node_modules/
+frotend/dist/
 .env
 .env.*
 !.env.example
