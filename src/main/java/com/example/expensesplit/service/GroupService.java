@@ -75,7 +75,7 @@ public class GroupService {
 
     @Transactional
     public GroupMemberResponse addMember(UUID actorId, UUID groupId, AddGroupMemberRequest request) {
-        ExpenseGroup group = requireGroupOwner(actorId, groupId);
+        ExpenseGroup group = lockAndRequireGroupOwner(actorId, groupId);
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         UserAccount user = userAccountRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(UserNotFoundException::new);
@@ -95,7 +95,9 @@ public class GroupService {
 
     @Transactional
     public void leaveGroup(UUID userId, UUID groupId) {
-        ExpenseGroup group = requireActiveGroupMember(userId, groupId);
+        ExpenseGroup group = expenseGroupRepository.findByIdForUpdate(groupId)
+                .orElseThrow(GroupNotFoundException::new);
+        requireActiveGroupMember(userId, groupId);
         if (group.getCreatedBy().getId().equals(userId)) {
             throw new GroupMembershipConflictException(
                     "The group creator cannot leave until group ownership transfer is supported."
@@ -108,9 +110,7 @@ public class GroupService {
 
     @Transactional
     public void removeMember(UUID actorId, UUID groupId, UUID userId) {
-        requireGroupOwner(actorId, groupId);
-        ExpenseGroup group = expenseGroupRepository.findById(groupId)
-                .orElseThrow(GroupNotFoundException::new);
+        ExpenseGroup group = lockAndRequireGroupOwner(actorId, groupId);
         if (group.getCreatedBy().getId().equals(userId)) {
             throw new GroupMembershipConflictException("The group creator cannot be removed.");
         }
@@ -119,8 +119,10 @@ public class GroupService {
         groupMemberRepository.save(membership);
     }
 
-    private ExpenseGroup requireGroupOwner(UUID actorId, UUID groupId) {
-        ExpenseGroup group = requireActiveGroupMember(actorId, groupId);
+    private ExpenseGroup lockAndRequireGroupOwner(UUID actorId, UUID groupId) {
+        ExpenseGroup group = expenseGroupRepository.findByIdForUpdate(groupId)
+                .orElseThrow(GroupNotFoundException::new);
+        requireActiveGroupMember(actorId, groupId);
         if (!group.getCreatedBy().getId().equals(actorId)) {
             throw new GroupOwnerRequiredException();
         }

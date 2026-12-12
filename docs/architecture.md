@@ -54,17 +54,17 @@ The initial migration creates a `group_member_balances` database view derived fr
 
 See [database-schema.md](./database-schema.md) for the initial ER diagram, constraints, balance sign convention, and migration behavior.
 
-The initial JPA entities live in `entity/`. They use lazy single-valued associations, application-assigned UUIDs, embedded composite identifiers for membership and expense shares, and no delete cascades. Split totals, active-membership checks, currency rounding, settlement overpayment prevention, and append-only reversal workflows remain service-layer responsibilities.
+The JPA entities live in `entity/`. They use lazy single-valued associations, application-assigned UUIDs, embedded composite identifiers for membership and expense shares, and no delete cascades. Split totals, active-membership checks, currency rounding, settlement overpayment prevention, and append-only reversal workflows are enforced by services.
 
 Use PostgreSQL `NUMERIC` and Java `BigDecimal` for monetary values. Define currency precision and rounding explicitly. Do not use `float` or `double` for money.
 
 ## Transaction and concurrency approach
 
-Expense creation must validate membership and split totals, persist the expense and shares, and update any maintained balance data within one service-level `@Transactional` operation.
+Expense creation validates membership and split totals, persists the expense and shares within one service-level `@Transactional` operation, and locks the group row so concurrent ledger or membership mutations for that group are serialized. Balances are derived from the database view; no duplicate balance rows are updated.
 
-For concurrent changes to the same group, use an explicit concurrency strategy when maintaining balance snapshots (for example, locking the relevant group or balance rows, or using optimistic versioning with retries). A transaction alone does not automatically prevent every race condition. Keep the underlying expense and settlement records as the auditable source of truth.
+The same group-row lock is used for membership changes, expense reversals, settlement creation, and settlement reversals. This protects active-member validation and balance-based settlement checks from concurrent changes within the application. A transaction alone does not prevent every race condition; the lock is the explicit serialization mechanism here.
 
-Settlement creation must atomically validate the current debt, persist the settlement, and update maintained balance data. Use database constraints and appropriate locking/version checks to prevent concurrent settlements from overpaying a debt.
+Settlement creation atomically validates current payer/recipient net balances, persists the settlement, and relies on the derived view for updated balances. Group-row locking prevents concurrent settlements in the application from spending the same current balance twice.
 
 ## API and security direction
 
@@ -75,6 +75,8 @@ Settlement creation must atomically validate the current debt, persist the settl
 - Keep API responses explicit about money values and split shares.
 
 Authentication is available at `POST /api/v1/auth/register` and `POST /api/v1/auth/login`; both return a 15-minute HS256 bearer token. Group operations are exposed at `POST/GET /api/v1/groups` and `GET /api/v1/groups/{groupId}`. Membership is managed at `POST /api/v1/groups/{groupId}/members`, `DELETE /api/v1/groups/{groupId}/members/me`, and `DELETE /api/v1/groups/{groupId}/members/{userId}`. The creator manages membership; only active members can access a group, and only registered users can be added. All routes except registration and login require a valid bearer token. The signing key is Base64-encoded and must decode to at least 32 bytes; keep it in the ignored local `.env` file or a production secret manager.
+
+Expense endpoints are `POST/GET /api/v1/groups/{groupId}/expenses`, with full reversal at `DELETE /api/v1/groups/{groupId}/expenses/{expenseId}`. Balances and suggestions are `GET /api/v1/groups/{groupId}/balances` and `GET /api/v1/groups/{groupId}/settlement-suggestions`. Settlements use `POST/GET /api/v1/groups/{groupId}/settlements`, with full reversal at `DELETE /api/v1/groups/{groupId}/settlements/{settlementId}`.
 
 ## Reliability and verification
 

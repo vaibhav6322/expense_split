@@ -5,12 +5,17 @@ import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.Immutable;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
 @Entity
 @Immutable
 @Table(name = "group_member_balances")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class GroupMemberBalance {
 
     @EmbeddedId
@@ -19,14 +24,4 @@ public class GroupMemberBalance {
     @Column(name = "net_balance", nullable = false, insertable = false, updatable = false)
     private BigDecimal netBalance;
 
-    protected GroupMemberBalance() {
-    }
-
-    public GroupMemberId getId() {
-        return id;
-    }
-
-    public BigDecimal getNetBalance() {
-        return netBalance;
-    }
 }

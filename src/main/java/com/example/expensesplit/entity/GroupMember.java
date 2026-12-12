@@ -9,12 +9,17 @@ import jakarta.persistence.MapsId;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.Column;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.Objects;
 
 @Entity
 @Table(name = "group_members")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class GroupMember {
 
     @EmbeddedId
@@ -35,9 +40,6 @@ public class GroupMember {
 
     @Column(name = "left_at")
     private Instant leftAt;
-
-    protected GroupMember() {
-    }
 
     public GroupMember(ExpenseGroup group, UserAccount user) {
         this.group = Objects.requireNonNull(group, "group");
@@ -64,23 +66,4 @@ public class GroupMember {
         return leftAt == null;
     }
 
-    public GroupMemberId getId() {
-        return id;
-    }
-
-    public ExpenseGroup getGroup() {
-        return group;
-    }
-
-    public UserAccount getUser() {
-        return user;
-    }
-
-    public Instant getJoinedAt() {
-        return joinedAt;
-    }
-
-    public Instant getLeftAt() {
-        return leftAt;
-    }
 }

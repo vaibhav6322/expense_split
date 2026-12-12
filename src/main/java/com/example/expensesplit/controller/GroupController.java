@@ -5,12 +5,11 @@ import com.example.expensesplit.dto.request.CreateGroupRequest;
 import com.example.expensesplit.dto.response.GroupDetailsResponse;
 import com.example.expensesplit.dto.response.GroupMemberResponse;
 import com.example.expensesplit.dto.response.GroupResponse;
+import com.example.expensesplit.security.CurrentUserId;
 import com.example.expensesplit.service.GroupService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,55 +33,51 @@ public class GroupController {
 
     @PostMapping
     public ResponseEntity<GroupDetailsResponse> createGroup(
-            @AuthenticationPrincipal Jwt jwt,
+            @CurrentUserId UUID userId,
             @Valid @RequestBody CreateGroupRequest request
     ) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(groupService.createGroup(userId(jwt), request));
+                .body(groupService.createGroup(userId, request));
     }
 
     @GetMapping
-    public List<GroupResponse> listGroups(@AuthenticationPrincipal Jwt jwt) {
-        return groupService.listGroups(userId(jwt));
+    public List<GroupResponse> listGroups(@CurrentUserId UUID userId) {
+        return groupService.listGroups(userId);
     }
 
     @GetMapping("/{groupId}")
     public GroupDetailsResponse getGroup(
-            @AuthenticationPrincipal Jwt jwt,
+            @CurrentUserId UUID userId,
             @PathVariable UUID groupId
     ) {
-        return groupService.getGroup(userId(jwt), groupId);
+        return groupService.getGroup(userId, groupId);
     }
 
     @PostMapping("/{groupId}/members")
     public GroupMemberResponse addMember(
-            @AuthenticationPrincipal Jwt jwt,
+            @CurrentUserId UUID actorId,
             @PathVariable UUID groupId,
             @Valid @RequestBody AddGroupMemberRequest request
     ) {
-        return groupService.addMember(userId(jwt), groupId, request);
+        return groupService.addMember(actorId, groupId, request);
     }
 
     @DeleteMapping("/{groupId}/members/me")
     public ResponseEntity<Void> leaveGroup(
-            @AuthenticationPrincipal Jwt jwt,
+            @CurrentUserId UUID userId,
             @PathVariable UUID groupId
     ) {
-        groupService.leaveGroup(userId(jwt), groupId);
+        groupService.leaveGroup(userId, groupId);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{groupId}/members/{userId}")
     public ResponseEntity<Void> removeMember(
-            @AuthenticationPrincipal Jwt jwt,
+            @CurrentUserId UUID actorId,
             @PathVariable UUID groupId,
             @PathVariable UUID userId
     ) {
-        groupService.removeMember(userId(jwt), groupId, userId);
+        groupService.removeMember(actorId, groupId, userId);
         return ResponseEntity.noContent().build();
-    }
-
-    private static UUID userId(Jwt jwt) {
-        return UUID.fromString(jwt.getSubject());
     }
 }

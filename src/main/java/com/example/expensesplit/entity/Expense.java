@@ -12,6 +12,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -26,6 +29,8 @@ import java.util.UUID;
                 columnNames = {"id", "group_id"}
         )
 )
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Expense {
 
     @Id
@@ -59,9 +64,6 @@ public class Expense {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    protected Expense() {
-    }
-
     public Expense(
             UUID id,
             ExpenseGroup group,
@@ -89,39 +91,4 @@ public class Expense {
         }
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public ExpenseGroup getGroup() {
-        return group;
-    }
-
-    public UserAccount getPayer() {
-        return payer;
-    }
-
-    public UserAccount getCreatedBy() {
-        return createdBy;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public BigDecimal getTotalAmount() {
-        return totalAmount;
-    }
-
-    public SplitMethod getSplitMethod() {
-        return splitMethod;
-    }
-
-    public Instant getOccurredAt() {
-        return occurredAt;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
 }

@@ -9,6 +9,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -23,6 +26,8 @@ import java.util.UUID;
                 columnNames = {"id", "group_id"}
         )
 )
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Settlement {
 
     @Id
@@ -53,9 +58,6 @@ public class Settlement {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    protected Settlement() {
-    }
-
     public Settlement(
             UUID id,
             ExpenseGroup group,
@@ -81,35 +83,4 @@ public class Settlement {
         }
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public ExpenseGroup getGroup() {
-        return group;
-    }
-
-    public UserAccount getPayingUser() {
-        return payingUser;
-    }
-
-    public UserAccount getReceivingUser() {
-        return receivingUser;
-    }
-
-    public UserAccount getRecordedBy() {
-        return recordedBy;
-    }
-
-    public BigDecimal getAmount() {
-        return amount;
-    }
-
-    public Instant getSettledAt() {
-        return settledAt;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
 }

@@ -8,6 +8,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.util.Objects;
@@ -15,6 +18,8 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "expense_shares")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ExpenseShare {
 
     @EmbeddedId
@@ -39,9 +44,6 @@ public class ExpenseShare {
     @Column(name = "percentage_value", precision = 7, scale = 4, updatable = false)
     private BigDecimal percentageValue;
 
-    protected ExpenseShare() {
-    }
-
     public ExpenseShare(Expense expense, UserAccount user, BigDecimal shareAmount, BigDecimal percentageValue) {
         this.expense = Objects.requireNonNull(expense, "expense");
         this.user = Objects.requireNonNull(user, "user");
@@ -51,27 +53,4 @@ public class ExpenseShare {
         this.percentageValue = percentageValue;
     }
 
-    public ExpenseShareId getId() {
-        return id;
-    }
-
-    public Expense getExpense() {
-        return expense;
-    }
-
-    public UserAccount getUser() {
-        return user;
-    }
-
-    public UUID getGroupId() {
-        return groupId;
-    }
-
-    public BigDecimal getShareAmount() {
-        return shareAmount;
-    }
-
-    public BigDecimal getPercentageValue() {
-        return percentageValue;
-    }
 }

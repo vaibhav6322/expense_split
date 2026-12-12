@@ -2,12 +2,17 @@ package com.example.expensesplit.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 import java.util.Objects;
 import java.util.UUID;
 
 @Embeddable
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ExpenseShareId implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -18,20 +23,9 @@ public class ExpenseShareId implements Serializable {
     @Column(name = "user_id", nullable = false)
     private UUID userId;
 
-    protected ExpenseShareId() {
-    }
-
     public ExpenseShareId(UUID expenseId, UUID userId) {
         this.expenseId = Objects.requireNonNull(expenseId, "expenseId");
         this.userId = Objects.requireNonNull(userId, "userId");
-    }
-
-    public UUID getExpenseId() {
-        return expenseId;
-    }
-
-    public UUID getUserId() {
-        return userId;
     }
 
     @Override

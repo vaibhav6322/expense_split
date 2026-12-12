@@ -61,8 +61,8 @@ expense-split/
 1. **Project foundation:** Maven build, application startup, environment-based PostgreSQL settings, and the initial Flyway schema.
 2. **Security and users:** user persistence, BCrypt password hashing, registration/login, 15-minute JWT issuance and validation, and authorization tests.
 3. **Groups and membership:** group creation, membership management, and member-only access rules.
-4. **Expenses and splits:** expense creation, equal/exact/percentage split validation, and transactional persistence.
-5. **Balances and settlements:** balance calculation, settlement recording, and greedy payment suggestions.
+4. **Expenses and splits:** expense creation, equal/exact/percentage split validation, deterministic rounding, and transactional persistence. **Implemented.**
+5. **Balances and settlements:** derived balance queries, settlement recording/reversals, and greedy payment suggestions. **Implemented.**
 6. **Hardening:** concurrency tests, error contract, database constraints, API documentation, and end-to-end verification.
 
 Each stage should leave the project buildable and tested before the next stage begins. Do not add controller business logic: controllers call services, services coordinate repositories and transactions, and repositories handle persistence.

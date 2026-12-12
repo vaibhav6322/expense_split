@@ -8,6 +8,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.Objects;
@@ -15,6 +18,8 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "expense_reversals")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ExpenseReversal {
 
     @Id
@@ -37,9 +42,6 @@ public class ExpenseReversal {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    protected ExpenseReversal() {
-    }
-
     public ExpenseReversal(UUID id, Expense expense, UserAccount reversedBy, String reason) {
         this.id = Objects.requireNonNull(id, "id");
         this.expense = Objects.requireNonNull(expense, "expense");
@@ -55,27 +57,4 @@ public class ExpenseReversal {
         }
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public Expense getExpense() {
-        return expense;
-    }
-
-    public UUID getGroupId() {
-        return groupId;
-    }
-
-    public UserAccount getReversedBy() {
-        return reversedBy;
-    }
-
-    public String getReason() {
-        return reason;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
 }

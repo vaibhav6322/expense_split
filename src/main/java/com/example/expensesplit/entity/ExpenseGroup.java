@@ -8,6 +8,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.Objects;
@@ -15,6 +18,8 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "expense_groups")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ExpenseGroup {
 
     @Id
@@ -33,9 +38,6 @@ public class ExpenseGroup {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    protected ExpenseGroup() {
-    }
-
     public ExpenseGroup(UUID id, String name, String currencyCode, UserAccount createdBy) {
         this.id = Objects.requireNonNull(id, "id");
         this.name = Objects.requireNonNull(name, "name");
@@ -50,23 +52,4 @@ public class ExpenseGroup {
         }
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getCurrencyCode() {
-        return currencyCode;
-    }
-
-    public UserAccount getCreatedBy() {
-        return createdBy;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
 }
